@@ -2,156 +2,152 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Кофейня «Зерно»</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>AvC Stat</title>
+<!-- AvC Stat (Mini App @AvCstatBot): «Таблица статистики» Авито Координатора. Данные — data/<id>.json, зашифрованы (AES-GCM 256);
+     ключ — только в ссылке (start_param или #<id>_<key>), на GitHub не попадает. Страницу кладёт в репозиторий сама программа. -->
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="stylesheet" href="stat_view.css">
 <style>
-:root{
-  --bg:var(--tg-theme-bg-color,#fff);--text:var(--tg-theme-text-color,#111);
-  --hint:var(--tg-theme-hint-color,#8a8a8e);--btn:var(--tg-theme-button-color,#e0533d);
-  --btn-text:var(--tg-theme-button-text-color,#fff);--card:var(--tg-theme-secondary-bg-color,#f3f1ee);
-  --accent:var(--tg-theme-accent-text-color,#e0533d);--sep:var(--tg-theme-section-separator-color,#e6e2dc)
-}
-*{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:-apple-system,system-ui,"Segoe UI",Roboto,sans-serif;font-size:15px;line-height:1.45}
-.wrap{max-width:560px;margin:0 auto;padding:0 16px 100px}
-.hero{margin:0 -16px 18px;padding:34px 20px 26px;color:#fff;background:linear-gradient(135deg,#ff9a56,#c8402e);border-radius:0 0 26px 26px}
-.hero .logo{font-size:44px}
-.hero h1{margin:8px 0 4px;font-size:26px}
-.hero p{margin:0;opacity:.92}
-.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.badges span{background:#ffffff2e;padding:5px 10px;border-radius:20px;font-size:13px}
-.ctx{display:none;margin:-6px 0 14px;padding:9px 12px;border-radius:12px;background:var(--card);font-size:13px;color:var(--hint)}
-.promo{padding:14px;border-radius:16px;background:var(--card);margin-bottom:18px;display:flex;gap:12px;align-items:center}
-.promo b{display:block}
-h2{font-size:19px;margin:24px 0 10px}
-.tabs{display:flex;gap:6px;margin-bottom:10px;overflow-x:auto}
-.tabs button{border:0;padding:8px 14px;border-radius:20px;background:var(--card);color:var(--text);font:inherit;font-size:14px;white-space:nowrap;cursor:pointer}
-.tabs button.on{background:var(--btn);color:var(--btn-text)}
-.item{display:flex;justify-content:space-between;gap:10px;padding:11px 0;border-bottom:1px solid var(--sep)}
-.item small{display:block;color:var(--hint)}
-.item b{color:var(--accent);white-space:nowrap}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.card{background:var(--card);border-radius:16px;padding:14px}
-.card .i{font-size:24px}
-.card b{display:block;margin-top:4px}
-.card small{color:var(--hint)}
-.contact a{color:var(--accent);text-decoration:none}
-form{display:flex;flex-direction:column;gap:10px}
-label{font-size:13px;color:var(--hint)}
-input,select{width:100%;padding:12px;border-radius:12px;border:1px solid var(--sep);background:var(--card);color:var(--text);font:inherit}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.ok{display:none;text-align:center;padding:24px;background:var(--card);border-radius:16px}
-.ok .i{font-size:42px}
-.fallback{width:100%;padding:14px;border:0;border-radius:14px;background:var(--btn);color:var(--btn-text);font:inherit;font-weight:600;margin-top:6px;cursor:pointer}
+  html { color-scheme: dark; --bg: #1f1f1f; --text: #e6e6e6; --muted: #9a9a9a; --muted2: #6f6f6f; --accent: #d97757; --line: #2c2c2c; --border: #333; }
+  html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); font-family: var(--sx-font, -apple-system, 'Segoe UI', Roboto, sans-serif); font-size: var(--sx-fs, 14px); -webkit-text-size-adjust: 100%; }
+  body { overscroll-behavior: none; }
+  #app { display: flex; flex-direction: column; height: var(--tg-viewport-stable-height, 100vh); height: var(--tg-viewport-stable-height, 100dvh); padding: 8px 0 0; box-sizing: border-box; }
+  .top { flex: none; padding: 0 8px; }
+  /* выбор аккаунта (общая ссылка) */
+  .acc { display: flex; gap: 6px; overflow-x: auto; padding: 0 0 8px; scrollbar-width: none; } .acc::-webkit-scrollbar { display: none; }
+  .acc button { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 12px; border: 0; border-radius: 15px; font: inherit; font-size: 12.5px; cursor: pointer;
+    color: var(--muted); background: color-mix(in srgb, var(--pc, var(--accent)) 10%, transparent); }
+  .acc button i { width: 7px; height: 7px; border-radius: 50%; background: var(--pc, var(--accent)); }
+  .acc button.on { color: var(--text); font-weight: 600; background: color-mix(in srgb, var(--pc, var(--accent)) 24%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--pc, var(--accent)) 55%, transparent); }
+  .sx-tabs { overflow-x: auto; flex-wrap: nowrap; scrollbar-width: none; } .sx-tabs::-webkit-scrollbar { display: none; }
+  .sx-tab { flex: none; }
+  .tbl { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 0 0 8px; }
+  .tbl .sx-wrap { flex: 1; min-height: 0; max-height: none; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  .msg { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.5; }
+  .msg b { color: var(--text); font-size: 16px; font-weight: 600; }
+  .spin { width: 26px; height: 26px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--accent) 25%, transparent); border-top-color: var(--accent); animation: sp .8s linear infinite; }
+  @keyframes sp { to { transform: rotate(360deg); } }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="hero">
-    <div class="logo">☕</div>
-    <h1>Кофейня «Зерно»</h1>
-    <p id="hello">Свежая обжарка у дома. Заходите на кофе!</p>
-    <div class="badges"><span>⭐ 4.9</span><span>🕗 8:00–22:00</span><span>📶 Wi‑Fi</span></div>
-  </div>
-
-  <div class="ctx" id="ctx"></div>
-
-  <div class="promo"><div style="font-size:30px">🔥</div><div><b>Капучино + круассан — 290 ₽</b><small style="color:var(--hint)">каждый день до 12:00</small></div></div>
-
-  <h2>Меню</h2>
-  <div class="tabs" id="tabs">
-    <button class="on" data-c="coffee">Кофе</button><button data-c="tea">Чай</button><button data-c="food">Еда</button>
-  </div>
-  <div id="menu"></div>
-
-  <h2>Почему мы</h2>
-  <div class="grid">
-    <div class="card"><div class="i">🔥</div><b>Своя обжарка</b><small>раз в неделю</small></div>
-    <div class="card"><div class="i">🌍</div><b>Зерно с ферм</b><small>Эфиопия, Колумбия</small></div>
-    <div class="card"><div class="i">🔌</div><b>Розетки</b><small>у каждого стола</small></div>
-    <div class="card"><div class="i">🤫</div><b>Тихий зал</b><small>12 мест</small></div>
-  </div>
-
-  <h2>Контакты</h2>
-  <div class="card contact">
-    📍 ул. Примерная, 10 — <a href="#" id="map">открыть карту</a><br>
-    📞 <a href="tel:+79000000000">+7 900 000-00-00</a><br>
-    🕗 Пн–Вс 8:00–22:00
-  </div>
-
-  <h2 id="book">Забронировать столик</h2>
-  <form id="form">
-    <div><label>Имя</label><input id="name" required placeholder="Как к вам обращаться"></div>
-    <div class="row">
-      <div><label>Дата</label><input id="date" type="date" required></div>
-      <div><label>Время</label><input id="time" type="time" value="18:00" required></div>
-    </div>
-    <div><label>Гостей</label><select id="guests"><option>1</option><option selected>2</option><option>3</option><option>4</option><option>5+</option></select></div>
-    <button type="submit" class="fallback" id="fb">Забронировать</button>
-  </form>
-  <div class="ok" id="ok"><div class="i">✅</div><b>Заявка принята!</b><p id="okText" style="color:var(--hint);margin:6px 0 0"></p></div>
+<div id="app">
+  <div class="top"><div class="acc" id="acc" hidden role="tablist" aria-label="Аккаунт"></div><div class="sx-tabs" id="tabs" hidden role="tablist" aria-label="Месяц"></div></div>
+  <div class="tbl" id="tbl" hidden><div class="sx-wrap" id="wrap"></div></div>
+  <div class="msg" id="msg"><div class="spin" aria-hidden="true"></div><span>Загружаю таблицу…</span></div>
 </div>
-
 <script>
-const tg = window.Telegram && Telegram.WebApp;
-const inTg = !!(tg && tg.initData);
-const $ = id => document.getElementById(id);
+(function () {
+  'use strict';
+  var TG = window.Telegram && window.Telegram.WebApp;
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
+  var ls = { get: function (k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }, set: function (k, v) { try { localStorage.setItem(k, v); } catch (e) {} } };
 
-const MENU = {
-  coffee: [["Эспрессо","30 мл",150],["Капучино","250 мл",220],["Флэт уайт","200 мл",240],["Раф лавандовый","300 мл",280]],
-  tea:    [["Чёрный с чабрецом","400 мл",180],["Зелёный сенча","400 мл",190],["Облепиховый","400 мл",230]],
-  food:   [["Круассан","классический",150],["Сырники","со сметаной",320],["Чизкейк","Нью-Йорк",290]]
-};
-function showMenu(c){
-  $("menu").innerHTML = MENU[c].map(([n,d,p]) => `<div class="item"><div>${n}<small>${d}</small></div><b>${p} ₽</b></div>`).join("");
-}
-$("tabs").addEventListener("click", e => {
-  const b = e.target.closest("button"); if(!b) return;
-  document.querySelectorAll("#tabs button").forEach(x => x.classList.toggle("on", x === b));
-  showMenu(b.dataset.c);
-  if(inTg) tg.HapticFeedback.selectionChanged();
-});
-showMenu("coffee");
-$("date").valueAsDate = new Date();
-
-$("map").addEventListener("click", e => {
-  e.preventDefault();
-  const url = "https://yandex.ru/maps/?text=" + encodeURIComponent("ул. Примерная, 10");
-  inTg ? tg.openLink(url) : window.open(url);
-});
-
-function submit(){
-  const name = $("name").value.trim();
-  if(!name){ $("name").focus(); if(inTg) tg.HapticFeedback.notificationOccurred("error"); return; }
-  const txt = `${name}, ждём вас ${$("date").value.split("-").reverse().join(".")} в ${$("time").value}, гостей: ${$("guests").value}.`;
-  $("form").style.display = "none"; $("ok").style.display = "block"; $("okText").textContent = txt;
-  if(inTg){
-    tg.HapticFeedback.notificationOccurred("success");
-    tg.MainButton.hide();
-    tg.showPopup({title:"Заявка принята", message: txt + " (демо — заявка пока никуда не отправляется)", buttons:[{type:"ok"}]});
+  function hex(c) {         // «rgb(31, 31, 31)» → «#1f1f1f» — для шапки Telegram
+    var m = /rgba?\((\d+)[,\s]+(\d+)[,\s]+(\d+)/.exec(c || ''); if (!m) return /^#[0-9a-f]{6}$/i.test((c || '').trim()) ? c.trim() : '#1f1f1f';
+    return '#' + [m[1], m[2], m[3]].map(function (x) { return ('0' + (+x).toString(16)).slice(-2); }).join('');
   }
-}
-$("form").addEventListener("submit", e => { e.preventDefault(); submit(); });
-
-if(inTg){
-  tg.ready(); tg.expand();
-  const u = tg.initDataUnsafe.user;
-  if(u) $("hello").textContent = `${u.first_name}, рады вас видеть! Свежая обжарка у дома.`;
-  const ct = tg.initDataUnsafe.chat_type;
-  if(ct === "group" || ct === "supergroup"){
-    $("ctx").style.display = "block";
-    $("ctx").textContent = "👥 Открыто из группового чата";
+  function tgInit() {
+    if (!TG) return;
+    try { TG.ready(); } catch (e) {}
+    try { TG.expand(); } catch (e) {}
+    try { TG.disableVerticalSwipes(); } catch (e) {}       // горизонтальная прокрутка таблицы не сворачивает окно
+    var bg = hex(getComputedStyle(document.body).backgroundColor);
+    try { TG.setHeaderColor(bg); } catch (e) {} try { TG.setBackgroundColor(bg); } catch (e) {} try { TG.setBottomBarColor(bg); } catch (e) {}
   }
-  $("fb").style.display = "none";
-  tg.MainButton.setText("Забронировать столик");
-  tg.MainButton.show();
-  tg.MainButton.onClick(() => {
-    if($("form").style.display === "none") return;
-    if(!$("name").value.trim()){ $("book").scrollIntoView({behavior:"smooth"}); }
-    submit();
-  });
-}
+  function say(title, text, spin) {
+    $('tbl').hidden = true; var m = $('msg'); m.hidden = false;
+    m.innerHTML = (spin ? '<div class="spin" aria-hidden="true"></div>' : '') + (title ? '<b>' + esc(title) + '</b>' : '') + (text ? '<span>' + esc(text) + '</span>' : '');
+  }
+  // ссылка: Telegram — start_param («<id>_<key>»), браузер — #<id>_<key>; без неё — последняя открытая на этом устройстве
+  function param() {
+    var p = (TG && TG.initDataUnsafe && TG.initDataUnsafe.start_param) || '';
+    if (!p) { var q = /[?&]tgWebAppStartParam=([^&#]+)/.exec(location.search); if (q) p = decodeURIComponent(q[1]); }
+    if (!p && location.hash.length > 1 && location.hash.indexOf('tgWebApp') < 0) p = decodeURIComponent(location.hash.slice(1));
+    return p;
+  }
+  function split(p) { var m = /^([A-Za-z0-9]{6,40})_([A-Za-z0-9]{16,80})$/.exec(p || ''); return m ? { id: m[1], key: m[2] } : null; }
+  function b64(s) { var b = atob(s), u = new Uint8Array(b.length); for (var i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function fail(code) { var e = new Error(code); e.code = code; return e; }
+  function grab(file, key) {
+    return fetch('data/' + file + '.json?t=' + Date.now(), { cache: 'no-store' }).then(function (r) {
+      if (r.status === 404) throw fail('404'); if (!r.ok) throw fail('net'); return r.json();
+    }, function () { throw fail('net'); }).then(function (box) {
+      var enc = new TextEncoder();
+      return crypto.subtle.digest('SHA-256', enc.encode(key)).then(function (h) { return crypto.subtle.importKey('raw', h, 'AES-GCM', false, ['decrypt']); })
+        .then(function (k) { return crypto.subtle.decrypt({ name: 'AES-GCM', iv: b64(box.iv) }, k, b64(box.ct)); })
+        .then(function (pt) { return box.z ? new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer() : pt; }, function () { throw fail('key'); })
+        .then(function (buf) { return JSON.parse(new TextDecoder().decode(buf)); });
+    });
+  }
+  var S = { acc: null, ent: null, tab: -1, tabs: [], cache: {} };
+  var curYm = (function () { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2); })();
+  function showAcc(ent) {
+    S.ent = ent; say('', 'Загружаю таблицу…', true);
+    return grab(ent.id, ent.key).then(function (d) {
+      if (d.kind !== 'acc') throw fail('key');
+      S.acc = d; S.tabs = d.tabs || [];
+      if (!S.tabs.length) { say('Таблица пустая', 'В программе у этого аккаунта нет вкладок-месяцев.'); return; }
+      var i = S.tabs.findIndex(function (t) { return t.ym === curYm; }); S.tab = i >= 0 ? i : S.tabs.length - 1;
+      paintTabs(); return showTab(S.tab);
+    });
+  }
+  function paintTabs() {
+    var el = $('tabs'); el.hidden = false;
+    el.innerHTML = S.tabs.map(function (t, i) { return '<button type="button" role="tab" class="sx-tab' + (i === S.tab ? ' on' : '') + '" aria-selected="' + (i === S.tab) + '" data-i="' + i + '">' + esc(t.name) + '</button>'; }).join('');
+  }
+  function showTab(i) {
+    S.tab = i; paintTabs(); var t = S.tabs[i];
+    var put = function (html) { $('msg').hidden = true; $('tbl').hidden = false; var w = $('wrap'); w.innerHTML = html; w.scrollTop = 0; jumpToday(w); };
+    if (t.html != null) { put(t.html); return Promise.resolve(); }
+    if (S.cache[t.file]) { put(S.cache[t.file]); return Promise.resolve(); }
+    say('', 'Загружаю ' + t.name + '…', true);
+    return grab(t.file, S.ent.key).then(function (d) { S.cache[t.file] = d.html || ''; if (S.tab === i) put(S.cache[t.file]); });
+  }
+  function jumpToday(w) {   // текущий месяц — сразу к сегодняшнему дню (левые колонки закреплены)
+    var d = new Date(), lbl = d.getDate() + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + ' |';
+    var th = [].slice.call(w.querySelectorAll('thead tr.r2 th')).find(function (x) { return x.textContent.indexOf(lbl) === 0; });
+    if (!th) return; var left = 0; [].slice.call(w.querySelectorAll('thead tr.r2 th.sx-k')).forEach(function (x) { left += x.offsetWidth; });
+    w.scrollLeft = Math.max(0, th.offsetLeft - left - th.offsetWidth * 2);
+  }
+  $('tabs').addEventListener('click', function (e) { var b = e.target.closest('[data-i]'); if (b && +b.dataset.i !== S.tab) showTab(+b.dataset.i).catch(err); });
+  function paintIndex(ix, chosen) {
+    var el = $('acc'); el.hidden = false;
+    el.innerHTML = ix.accounts.map(function (a, i) { return '<button type="button" role="tab" data-a="' + i + '" class="' + (i === chosen ? 'on' : '') + '" aria-selected="' + (i === chosen) + '"' + (a.color ? ' style="--pc:' + esc(a.color) + '"' : '') + '><i></i>' + esc(a.name) + '</button>'; }).join('');
+    var on = el.querySelector('.on'); if (on && on.scrollIntoView) on.scrollIntoView({ inline: 'center', block: 'nearest' });
+  }
+  function err(e) {
+    var c = e && e.code;
+    if (c === '404') say('Таблица ещё не опубликована', 'Попросите отправить её из программы («В Telegram»).');
+    else if (c === 'key') say('Ключ не подходит', 'Ссылка устарела — попросите новую.');
+    else say('Нет связи', 'Проверьте интернет и откройте ещё раз.');
+  }
+  function start() {
+    tgInit();
+    var p = param(), fromLink = !!p; if (!p) p = ls.get('avc-link');
+    var ent = split(p);
+    if (!ent) { say('Ссылка неполная', 'Попросите новую ссылку на таблицу.'); return; }
+    grab(ent.id, ent.key).then(function (d) {
+      if (fromLink) ls.set('avc-link', p);
+      if (d.kind === 'index') {
+        var acc = d.accounts || []; if (!acc.length) { say('Аккаунтов нет', 'Ещё ни один аккаунт не отправлен из программы.'); return; }
+        var last = ls.get('avc-acc-' + ent.id), i = acc.findIndex(function (a) { return a.id === last; }); if (i < 0) i = 0;
+        paintIndex(d, i);
+        $('acc').addEventListener('click', function (e) { var b = e.target.closest('[data-a]'); if (!b) return; var k = +b.dataset.a; paintIndex(d, k); ls.set('avc-acc-' + ent.id, acc[k].id); S.cache = {}; $('tabs').hidden = true; showAcc(acc[k]).catch(err); });
+        return showAcc(acc[i]);
+      }
+      if (d.kind !== 'acc') throw fail('key');
+      S.ent = ent; S.acc = d; S.tabs = d.tabs || [];
+      if (!S.tabs.length) { say('Таблица пустая', 'В программе у этого аккаунта нет вкладок-месяцев.'); return; }
+      var t = S.tabs.findIndex(function (x) { return x.ym === curYm; }); S.tab = t >= 0 ? t : S.tabs.length - 1;
+      paintTabs(); return showTab(S.tab);
+    }).catch(err);
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
+})();
 </script>
 </body>
 </html>
