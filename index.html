@@ -25,6 +25,13 @@
   .sx-tab { flex: none; }
   .tbl { flex: 1; min-height: 0; display: flex; flex-direction: column; padding: 0 0 0 8px; }
   .tbl .sx-wrap { flex: 1; min-height: 0; max-height: none; -webkit-overflow-scrolling: touch; overscroll-behavior: contain; }
+  /* (r270) только Mini App: узкие левые колонки, «План» не закреплён. В программе таблица прежняя */
+  .tbl .sx-t td.vb div { font-size: 10.5px; line-height: 11px; padding: 0; margin: 0 0 0 auto; width: 13px; }
+  .tbl .sx-t td.sx-nm { padding: 0 1px 0 4px; font-size: 11px; }
+  .tbl .sx-t thead tr.r2 th.sx-k { padding: 0 1px; font-size: 11px; }
+  .tbl .sx-t thead th.mon { padding: 0 1px 0 4px; font-size: 10.5px; }
+  .tbl .sx-t thead tr.r2 th.pl { padding: 0; font-size: 9.5px; }
+  .tbl .sx-t td.sx-pl { padding: 0 1px; font-size: 10px; }
   .msg { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; color: var(--muted); font-size: 14px; line-height: 1.5; }
   .msg b { color: var(--text); font-size: 16px; font-weight: 600; }
   .spin { width: 26px; height: 26px; border-radius: 50%; border: 3px solid color-mix(in srgb, var(--accent) 25%, transparent); border-top-color: var(--accent); animation: sp .8s linear infinite; }
@@ -101,12 +108,33 @@
   }
   function showTab(i) {
     S.tab = i; paintTabs(); var t = S.tabs[i];
-    var put = function (html) { $('msg').hidden = true; $('tbl').hidden = false; var w = $('wrap'); w.innerHTML = html; w.scrollTop = 0; jumpToday(w); };
+    var put = function (html) { $('msg').hidden = true; $('tbl').hidden = false; var w = $('wrap'); w.innerHTML = html; slim(w); w.scrollTop = 0; jumpToday(w); };
     if (t.html != null) { put(t.html); return Promise.resolve(); }
     if (S.cache[t.file]) { put(S.cache[t.file]); return Promise.resolve(); }
     say('', 'Загружаю ' + t.name + '…', true);
     return grab(t.file, S.ent.key).then(function (d) { S.cache[t.file] = d.html || ''; if (S.tab === i) put(S.cache[t.file]); });
   }
+  // (r270) правила только для Mini App: блок 34 → 17, «Наименование» 128 → 64, «План» 84 → 28 (r271) и едет вместе с днями
+  var CW = [17, 64, 28];
+  function slim(w) {
+    var t = w.querySelector('table.sx-t'); if (!t) return;
+    var cols = t.querySelectorAll('colgroup col'); if (cols.length < 3) return;
+    CW.forEach(function (x, i) { cols[i].style.width = x + 'px'; });
+    var mon = t.querySelector('thead tr.r1 th.mon');
+    if (mon && mon.colSpan === 3) { mon.colSpan = 2; mon.parentNode.insertBefore(document.createElement('th'), mon.nextSibling); }
+    var h = t.querySelectorAll('thead tr.r2 th'), free = function (c) { c.classList.remove('sx-k'); c.style.left = ''; };
+    if (h[1]) { h[1].style.left = CW[0] + 'px'; h[1].title = h[1].textContent; h[1].textContent = 'Наимен.'; }
+    if (h[2]) { free(h[2]); h[2].classList.add('pl'); }
+    [].forEach.call(t.querySelectorAll('td.sx-nm'), function (c) { c.style.left = CW[0] + 'px'; });
+    [].forEach.call(t.querySelectorAll('td.sx-pl'), free);
+  }
+  // (r270) колесо мыши: над закреплёнными колонками — вверх-вниз, над остальной таблицей — вправо-влево (палец на телефоне — как обычно)
+  $('wrap').addEventListener('wheel', function (e) {
+    if (e.ctrlKey || e.shiftKey || !e.deltaY || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
+    var w = $('wrap'), k = e.deltaMode === 1 ? 30 : e.deltaMode === 2 ? w.clientHeight : 1;
+    e.preventDefault();
+    if (e.target.closest && e.target.closest('.sx-k')) w.scrollTop += e.deltaY * k; else w.scrollLeft += e.deltaY * k;
+  }, { passive: false });
   function jumpToday(w) {   // текущий месяц — сразу к сегодняшнему дню (левые колонки закреплены)
     var d = new Date(), lbl = d.getDate() + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + ' |';
     var th = [].slice.call(w.querySelectorAll('thead tr.r2 th')).find(function (x) { return x.textContent.indexOf(lbl) === 0; });
